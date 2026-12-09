@@ -44,8 +44,21 @@ TAXONOMY_STRINGS: frozenset[str] = frozenset().union(*(category.authorities for 
 #: is not defined on the v44 dev channel (2.44-SNAPSHOT revision 4b9d947, 232 authorities listed, no
 #: search authority among the tracked-entity ones), so on v44 the tracker admin category matches on
 #: `F_TRACKED_ENTITY_MERGE` alone.
+#: The metadata merges arrived over several majors: on 2.41.11 (232 authorities) only the org unit,
+#: indicator and indicator type merges exist; 2.42.7.1 adds the data element, category option and
+#: category option combo merges; 2.43.3 adds the category and category combo merges.
 ABSENT_BY_VERSION: dict[str, frozenset[str]] = {
-    "v41": frozenset({"F_MOBILE_SETTINGS"}),
+    "v41": frozenset(
+        {
+            "F_MOBILE_SETTINGS",
+            "F_DATA_ELEMENT_MERGE",
+            "F_CATEGORY_OPTION_MERGE",
+            "F_CATEGORY_OPTION_COMBO_MERGE",
+            "F_CATEGORY_MERGE",
+            "F_CATEGORY_COMBO_MERGE",
+        }
+    ),
+    "v42": frozenset({"F_CATEGORY_MERGE", "F_CATEGORY_COMBO_MERGE"}),
     "v44": frozenset({"F_TRACKED_ENTITY_INSTANCE_SEARCH_IN_ALL_ORGUNITS"}),
 }
 

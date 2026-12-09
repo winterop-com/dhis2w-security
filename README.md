@@ -127,7 +127,8 @@ explicitly off, so the key's absence on v41 is left untouched.
 Groups the audited account's dangerous authorities into named categories: superuser
 (ALL), user and role management including the `F_IMPERSONATE_USER` account takeover, app
 management and custom JS/CSS, SQL views, route management, system configuration, metadata
-import and export, tracker administration, and data administration.
+import and export, metadata merge, tracker administration including cascade deletes and
+program rules, data administration, and data approval overrides.
 
 ### Instance role audit (`roles`)
 

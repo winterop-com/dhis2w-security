@@ -38,6 +38,20 @@ def test_categorise_preserves_severity_order() -> None:
     assert keys == ["superuser", "app_management", "data_admin"]
 
 
+def test_categorise_metadata_merge_and_data_approval() -> None:
+    """Merge and approval-override authorities land in their own categories, in taxonomy order."""
+    auths = {"F_VIEW_UNAPPROVED_DATA", "F_ORGANISATION_UNIT_MERGE", "F_TEI_CASCADE_DELETE"}
+    keys = [c.key for c in categorise_authorities(auths)]
+    assert keys == ["metadata_merge", "tracker_admin", "data_approval"]
+
+
+def test_read_only_group_membership_is_user_management() -> None:
+    """Adding members to a read-only group is a user-management (HIGH) authority."""
+    keys = [c.key for c in categorise_authorities({"F_USER_GROUPS_READ_ONLY_ADD_MEMBERS"})]
+    assert keys == ["user_management"]
+    assert role_severity(keys) is Severity.HIGH
+
+
 def test_categorise_empty_input_returns_empty_list() -> None:
     """No authorities, no categories."""
     assert categorise_authorities(set()) == []
@@ -114,3 +128,5 @@ def test_role_severity_tiers() -> None:
     """High-impact categories are HIGH; the rest MEDIUM."""
     assert role_severity(["sql_views"]) is Severity.HIGH
     assert role_severity(["tracker_admin"]) is Severity.MEDIUM
+    assert role_severity(["metadata_merge"]) is Severity.MEDIUM
+    assert role_severity(["data_approval"]) is Severity.MEDIUM
