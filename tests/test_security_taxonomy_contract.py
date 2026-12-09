@@ -40,8 +40,14 @@ TAXONOMY_STRINGS: frozenset[str] = frozenset().union(*(category.authorities for 
 #: Taxonomy strings a major does not define, verified against the live inventory. `F_MOBILE_SETTINGS`
 #: exists on 2.42.6 and 2.43.1 and on neither 2.41.10 nor the 2.41 dev channel (218 and 231
 #: authorities listed, none of them mobile settings), so on v41 it can never be granted and the
-#: category matches on its other three strings alone.
-ABSENT_BY_VERSION: dict[str, frozenset[str]] = {"v41": frozenset({"F_MOBILE_SETTINGS"})}
+#: category matches on its other three strings alone. `F_TRACKED_ENTITY_INSTANCE_SEARCH_IN_ALL_ORGUNITS`
+#: is not defined on the v44 dev channel (2.44-SNAPSHOT revision 4b9d947, 232 authorities listed, no
+#: search authority among the tracked-entity ones), so on v44 the tracker admin category matches on
+#: `F_TRACKED_ENTITY_MERGE` alone.
+ABSENT_BY_VERSION: dict[str, frozenset[str]] = {
+    "v41": frozenset({"F_MOBILE_SETTINGS"}),
+    "v44": frozenset({"F_TRACKED_ENTITY_INSTANCE_SEARCH_IN_ALL_ORGUNITS"}),
+}
 
 _OUTAGE_STATUS_CODES = frozenset({502, 503, 504})
 
