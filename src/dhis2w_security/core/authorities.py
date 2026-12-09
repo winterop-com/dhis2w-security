@@ -6,11 +6,11 @@ chain into instance takeover. This module groups the riskiest ones into
 named categories so every security check reports on them consistently.
 
 Every string below is verified to exist in the live `/api/authorities`
-inventory of v41, v42 and v43 (the contract test
-`packages/dhis2w-core/tests/security/test_security_taxonomy_contract.py` enforces
-this against the play instances), with one exception the test names:
-`F_MOBILE_SETTINGS` is defined on v42 and v43 and not on v41, where the
-system-settings category matches on its other three strings. Whether that route answers is a property of
+inventory of v41, v42, v43 and v44: the contract test
+`tests/test_security_taxonomy_contract.py` enforces this against the play
+instances, minus the strings a major does not define, which it lists with
+their evidence in `ABSENT_BY_VERSION`. A category matches on whichever of its
+strings the running major defines. Whether that route answers is a property of
 the deployment rather than the major -- an instance that answers 500 skips the
 check instead of failing it (DHIS2_ISSUES.md #45).
 
@@ -63,7 +63,8 @@ SUPERUSER = AuthorityCategory(
 
 # Account / role provisioning. Anyone holding these can grant themselves
 # more authorities indirectly by editing roles and group memberships, or
-# directly by impersonating a more privileged account.
+# directly by impersonating a more privileged account. Adding members to a
+# read-only group is enough to hand an account everything shared with it.
 USER_MANAGEMENT = AuthorityCategory(
     key="user_management",
     label="User & role management",
@@ -86,6 +87,7 @@ USER_MANAGEMENT = AuthorityCategory(
             "F_USERGROUP_PUBLIC_ADD",
             "F_USERGROUP_PRIVATE_ADD",
             "F_USERGROUP_DELETE",
+            "F_USER_GROUPS_READ_ONLY_ADD_MEMBERS",
         }
     ),
 )
@@ -180,30 +182,64 @@ METADATA_IO = AuthorityCategory(
     ),
 )
 
-# Tracker admin overrides the org-unit sharing model: cross-org-unit
-# search reads patient-level data outside the user's assigned units, and
-# merge destructively rewrites patient records.
+# Tracker admin overrides the org-unit sharing model and rewrites or erases
+# patient-level records: cross-org-unit search reads data outside the user's
+# assigned units, merge rewrites records, cascade delete removes a tracked
+# entity or enrollment together with everything captured under it, and
+# program rules assign values into records as every user captures them.
 TRACKER_ADMIN = AuthorityCategory(
     key="tracker_admin",
     label="Tracker admin",
     description=(
-        "Search tracked entities across all org units (overrides the sharing model) "
-        "and merge / rewrite patient-level records."
+        "Search tracked entities across all org units (overrides the sharing model), "
+        "merge or cascade-delete patient-level records, and author program rules that assign values into them."
     ),
     authorities=frozenset(
         {
             "F_TRACKED_ENTITY_INSTANCE_SEARCH_IN_ALL_ORGUNITS",
             "F_TRACKED_ENTITY_MERGE",
+            "F_TEI_CASCADE_DELETE",
+            "F_ENROLLMENT_CASCADE_DELETE",
+            "F_PROGRAM_RULE_ADD",
+            "F_PROGRAM_RULE_MANAGEMENT",
+        }
+    ),
+)
+
+# Metadata merge folds one or more source objects into a target and moves
+# every data value, reference and assignment across, instance-wide. A merge
+# cannot be undone short of restoring a backup.
+METADATA_MERGE = AuthorityCategory(
+    key="metadata_merge",
+    label="Metadata merge",
+    description=(
+        "Merge org units, data elements, indicators and category objects. "
+        "Rewrites every data value and reference to the merged objects, irreversibly."
+    ),
+    authorities=frozenset(
+        {
+            "F_ORGANISATION_UNIT_MERGE",
+            "F_DATA_ELEMENT_MERGE",
+            "F_INDICATOR_MERGE",
+            "F_INDICATOR_TYPE_MERGE",
+            "F_CATEGORY_MERGE",
+            "F_CATEGORY_COMBO_MERGE",
+            "F_CATEGORY_OPTION_MERGE",
+            "F_CATEGORY_OPTION_COMBO_MERGE",
         }
     ),
 )
 
 # Data administration covers maintenance jobs (analytics regen, integrity
-# checks) and the job scheduler, which runs server-side tasks.
+# checks), the job scheduler, which runs server-side tasks, and analytics
+# explain, which returns the SQL and query plans the analytics engine runs.
 DATA_ADMIN = AuthorityCategory(
     key="data_admin",
     label="Data administration",
-    description="Server-side maintenance and the job scheduler: analytics regen, integrity checks, scheduled tasks.",
+    description=(
+        "Server-side maintenance and the job scheduler: analytics regen, integrity checks, scheduled tasks, "
+        "and the analytics SQL and query plans."
+    ),
     authorities=frozenset(
         {
             "F_PERFORM_MAINTENANCE",
@@ -211,6 +247,28 @@ DATA_ADMIN = AuthorityCategory(
             "F_GENERATE_MIN_MAX_VALUES",
             "F_PREDICTOR_RUN",
             "F_SCHEDULING_ADMIN",
+            "F_PERFORM_ANALYTICS_EXPLAIN",
+        }
+    ),
+)
+
+# Data approval overrides decide what counts as final: approving or
+# accepting on behalf of every lower level skips the review those levels
+# exist for, viewing unapproved data reads figures before sign-off, and the
+# workflow authority defines who approves at all.
+DATA_APPROVAL = AuthorityCategory(
+    key="data_approval",
+    label="Data approval overrides",
+    description=(
+        "Approve or accept data on behalf of every lower level, read unapproved data, "
+        "and define the approval workflows themselves."
+    ),
+    authorities=frozenset(
+        {
+            "F_APPROVE_DATA_LOWER_LEVELS",
+            "F_ACCEPT_DATA_LOWER_LEVELS",
+            "F_VIEW_UNAPPROVED_DATA",
+            "F_DATA_APPROVAL_WORKFLOW",
         }
     ),
 )
@@ -224,8 +282,10 @@ AUTHORITY_CATEGORIES: tuple[AuthorityCategory, ...] = (
     ROUTE_MANAGEMENT,
     SYSTEM_SETTINGS,
     METADATA_IO,
+    METADATA_MERGE,
     TRACKER_ADMIN,
     DATA_ADMIN,
+    DATA_APPROVAL,
 )
 
 
