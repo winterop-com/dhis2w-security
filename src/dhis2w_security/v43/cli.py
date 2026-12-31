@@ -140,11 +140,11 @@ def audit_command(
         ),
     ] = True,
     stale_days: Annotated[
-        int, typer.Option("--stale-days", min=1, help="Days without login before a privileged account is stale.")
+        int, typer.Option("--stale-days", ge=1, help="Days without login before a privileged account is stale.")
     ] = 90,
     max_password_age: Annotated[
         int,
-        typer.Option("--max-password-age", min=1, help="Days before an unchanged password is treated as stale."),
+        typer.Option("--max-password-age", ge=1, help="Days before an unchanged password is treated as stale."),
     ] = 365,
     two_factor_detail: Annotated[
         bool,
@@ -157,7 +157,7 @@ def audit_command(
         int | None,
         typer.Option(
             "--max-objects",
-            min=1,
+            ge=1,
             show_default=False,
             help="Max objects the sharing scan inspects across all types before stopping "
             "(default 5000; truncation is loud).",
