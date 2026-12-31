@@ -23,7 +23,7 @@ dependencies = [
   # Every view model and every check result.
   "pydantic>=2.13",
   # The `d2w security` sub-app.
-  "typer>=0.27.1",
+  "typer>=0.34.0",
   # The audit console and the progress reporter.
   "rich>=15",
   # The guardrailed probe client and the release-feed fetch.
